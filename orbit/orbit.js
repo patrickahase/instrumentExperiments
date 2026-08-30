@@ -39,11 +39,11 @@ centrePin.addEventListener("mousedown", (e) => {
     e.stopPropagation();
     // check for double mousedown
     if(e.detail === 2) {
-        selectPin(e);
+        selectPin();
     }
 });
 
-function selectPin(e){
+function selectPin(){
     xCross.style.display = "revert";
     yCross.style.display = "revert";
     myCanvas.addEventListener("mousemove", movePin);
@@ -66,6 +66,30 @@ function movePin(e){
 }
 
 /////
+// System / Planets
+/////
+
+let systems = [];
+let currentSystem = null;
+
+function createSystem(){
+    let newSystem = document.createElementNS(ns, "g");
+    newSystem.dataset.centreX = pinPoint[0];
+    newSystem.dataset.centreY = pinPoint[1];
+    let systemID = systems.length;
+    newSystem.id = "system" + systemID;
+    newSystem.dataset.r = 0;
+    let newSystemPlate = document.createElementNS(ns, "circle");
+    newSystemPlate.id = "system" + systemID + "plate";
+    newSystemPlate.classList.add("system-plate");
+    newSystemPlate.setAttribute("cx", pinPoint[0]);
+    newSystemPlate.setAttribute("cy", pinPoint[1]);
+    newSystemPlate.setAttribute("r", 0);
+    newSystem.appendChild(newSystemPlate);
+    myCanvas.insertBefore(newSystem, myCanvas.firstElementChild);
+    return newSystem;
+}
+
 
 let planets = [
     // template would be
@@ -82,12 +106,19 @@ myCanvas.addEventListener("mousedown", createPlanet);
 function createPlanet(e){
     // check for double mousedown
     if(e.detail === 2){
+        if(!currentSystem){
+            currentSystem = createSystem();
+            systems.push(currentSystem);
+        }
         // create svg shape
+        const planetRingGroup = document.createElementNS(ns, "g");
         const planet = document.createElementNS(ns, "circle");
         const ring = document.createElementNS(ns, "circle");
-        const newId = planets.length;
-        planet.id = "p" + newId.toString();
-        ring.id = "r" + newId.toString();
+        // this will start from one as the currentSystem already has the plate element added
+        planetRingGroup.id = currentSystem.id + "planetRingGroup" + currentSystem.childElementCount;
+        // find dist from centre and update plate if needed
+        let pinDistance = distance2dPoints([e.offsetX, e.offsetY], pinPoint);
+        planetRingGroup.dataset.r = pinDistance;
         // all four points are at event location
         planet.setAttribute("cx", e.offsetX);
         planet.setAttribute("cy", e.offsetY);
@@ -95,18 +126,25 @@ function createPlanet(e){
         planet.setAttribute("stroke", "white");
         ring.setAttribute("cx", pinPoint[0]);
         ring.setAttribute("cy", pinPoint[1]);
-        ring.setAttribute("r", distance2dPoints([e.offsetX, e.offsetY], pinPoint));
+        ring.setAttribute("r", pinDistance);
         ring.setAttribute("stroke", "white");
         ring.setAttribute("fill", "none");
-        myCanvas.appendChild(ring);
-        myCanvas.appendChild(planet);
-        const oscShapeInit = {
-            id: newId,
-            planet: planet,
-            ring: ring,
-            planetPos: [e.offsetX, e.offsetY]
+        planetRingGroup.appendChild(ring);
+        planetRingGroup.appendChild(planet);
+        // use pin distance to order elements
+        // need to minus off 1 to account for plate
+        for(let i = 0; i < currentSystem.childElementCount; i ++){
+
+            if (pinDistance < currentSystem.children[i].dataset.r){
+                currentSystem.insertBefore(planetRingGroup, currentSystem.children[i]);
+                return;
+            } else if (pinDistance > currentSystem.dataset.r){
+                currentSystem.firstElementChild.setAttribute("r", pinDistance);
+                currentSystem.dataset.r = pinDistance;
+                currentSystem.appendChild(planetRingGroup);
+                return;
+            }
         }
-        planets.push(oscShapeInit);
         // add the eventListeners
         //shape.addEventListener("mousedown", mouseDownHandler);
         //const initialScale = (e) => {

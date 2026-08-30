@@ -20,9 +20,14 @@ svg {
     pointer-events: all;
 }
 #centrePin{
-    fill: cornflowerblue;
+    position: relative;
+    fill: red;
+    z-index: 999;
 }
 #xCross, #yCross {
     display: none;
     stroke: cornflowerblue;
+}
+.system-plate {
+    fill: blue;
 }
