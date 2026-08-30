@@ -1,8 +1,63 @@
+/////
+// CANVAS SETUP
+/////
 const ns = "http://www.w3.org/2000/svg";
 const myCanvas = document.getElementById("svgCanvas");
-const canvasWidth = myCanvas.getAttribute("width");
-const canvasHeight = myCanvas.getAttribute("height");
-const centrePoint = [canvasWidth / 2, canvasHeight / 2];
+let canvasWidth = Math.ceil(window.innerWidth);
+let canvasHeight = Math.ceil(window.innerHeight);
+let centrePoint = [canvasWidth / 2, canvasHeight / 2];
+const centrePin = document.getElementById("centrePin");
+let pinSize = 10;
+const xCross = document.getElementById("xCross");
+const yCross = document.getElementById("yCross");
+updateCanvasArea();
+
+function updateCanvasArea(){
+    canvasWidth = Math.ceil(window.innerWidth);
+    myCanvas.setAttribute("width", canvasWidth);
+    canvasHeight = Math.ceil(window.innerHeight);
+    myCanvas.setAttribute("height", canvasHeight);
+    centrePoint = [canvasWidth / 2, canvasHeight / 2];
+    myCanvas.setAttribute("viewBox", `0 0 ${canvasWidth} ${canvasHeight}`);
+    pinSize = Math.min(canvasWidth, canvasHeight) / 54;
+    centrePin.setAttribute("width", pinSize);
+    centrePin.setAttribute("height", pinSize);
+}
+window.addEventListener("resize", updateCanvasArea);
+
+/////
+// Centre Pin
+/////
+
+centrePin.addEventListener("mousedown", (e) => {
+    // check for double mousedown
+    if(e.detail === 2) {
+        selectPin(e);
+    }
+});
+
+function selectPin(e){
+    xCross.style.display = "revert";
+    yCross.style.display = "revert";
+    myCanvas.addEventListener("mousemove", movePin);
+    myCanvas.addEventListener("mouseup", function removeListeners() {
+        xCross.style.display = "none";
+        yCross.style.display = "none";
+        myCanvas.removeEventListener("mousemove", movePin);
+        myCanvas.removeEventListener("mouseup", removeListeners);
+    });
+}
+
+function movePin(e){
+    centrePin.setAttribute("x", e.layerX - (pinSize / 2));
+    centrePin.setAttribute("y", e.layerY - (pinSize / 2));
+    xCross.setAttribute("y1", e.layerY);
+    xCross.setAttribute("y2", e.layerY);
+    yCross.setAttribute("x1", e.layerX);
+    yCross.setAttribute("x2", e.layerX);
+}
+
+/////
 
 let planets = [
     // template would be
@@ -14,7 +69,7 @@ let planets = [
     // }
 ];
 
-myCanvas.addEventListener("mousedown", createPlanet);
+//myCanvas.addEventListener("mousedown", createPlanet);
 
 function createPlanet(e){
     // check for double mousedown
