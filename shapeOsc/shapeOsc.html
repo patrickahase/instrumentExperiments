@@ -9,6 +9,7 @@
 
     <link rel="stylesheet" href="../reset.css">
     <link rel="stylesheet" href="shapeOsc.css">
+    <script src="framingSetup.js" defer></script>
     <script src="../helpers.js" defer></script>
     <script src="shapeOsc.js" defer></script>
 
@@ -16,14 +17,26 @@
 </head>
 <body>
 
+    <dialog id="introModal">
+        <button id="introClose">OK</button>
+    </dialog>
+
+    <dialog id="infoModal">
+        <p>You can double click then drag in same event to create osc boxes.</p>
+        <button id="infoClose">OK</button>
+    </dialog>
+
     <main>
+        <aside>
+            <button id="infoOpen">I</button>
+        </aside>
         <svg id="svgCanvas" width="1000" height="1000" viewBox="0 0 1000 1000"
              xmlns="http://www.w3.org/2000/svg">
 
             <rect width="100%" height="100%" fill="black" />
 
         </svg>
-        <p>You can double click then drag in same event to create osc boxes.</p>
+
     </main>
 
 </body>
