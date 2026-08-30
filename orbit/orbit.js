@@ -5,9 +5,12 @@ const ns = "http://www.w3.org/2000/svg";
 const myCanvas = document.getElementById("svgCanvas");
 let canvasWidth = Math.ceil(window.innerWidth);
 let canvasHeight = Math.ceil(window.innerHeight);
-let centrePoint = [canvasWidth / 2, canvasHeight / 2];
+let pinPoint = [canvasWidth / 2, canvasHeight / 2];
 const centrePin = document.getElementById("centrePin");
-let pinSize = 10;
+let pinSize = Math.min(canvasWidth, canvasHeight) / 54;
+centrePin.style.transform = `translate(-${pinSize/2}px, -${pinSize/2}px)`;
+centrePin.setAttribute("x", pinPoint[0]);
+centrePin.setAttribute("y", pinPoint[1]);
 const xCross = document.getElementById("xCross");
 const yCross = document.getElementById("yCross");
 updateCanvasArea();
@@ -17,11 +20,14 @@ function updateCanvasArea(){
     myCanvas.setAttribute("width", canvasWidth);
     canvasHeight = Math.ceil(window.innerHeight);
     myCanvas.setAttribute("height", canvasHeight);
-    centrePoint = [canvasWidth / 2, canvasHeight / 2];
     myCanvas.setAttribute("viewBox", `0 0 ${canvasWidth} ${canvasHeight}`);
     pinSize = Math.min(canvasWidth, canvasHeight) / 54;
+    centrePin.style.transform = `translate(-${pinSize/2}px, -${pinSize/2}px)`;
     centrePin.setAttribute("width", pinSize);
     centrePin.setAttribute("height", pinSize);
+    pinPoint = [centrePin.getAttribute("x") - (pinSize/2), centrePin.getAttribute("y")  - (pinSize/2)];
+    //centrePin.setAttribute("x", pinPoint[0]);
+    //centrePin.setAttribute("y", pinPoint[1]);
 }
 window.addEventListener("resize", updateCanvasArea);
 
@@ -30,6 +36,7 @@ window.addEventListener("resize", updateCanvasArea);
 /////
 
 centrePin.addEventListener("mousedown", (e) => {
+    e.stopPropagation();
     // check for double mousedown
     if(e.detail === 2) {
         selectPin(e);
@@ -49,12 +56,13 @@ function selectPin(e){
 }
 
 function movePin(e){
-    centrePin.setAttribute("x", e.layerX - (pinSize / 2));
-    centrePin.setAttribute("y", e.layerY - (pinSize / 2));
+    centrePin.setAttribute("x", e.layerX);
+    centrePin.setAttribute("y", e.layerY);
     xCross.setAttribute("y1", e.layerY);
     xCross.setAttribute("y2", e.layerY);
     yCross.setAttribute("x1", e.layerX);
     yCross.setAttribute("x2", e.layerX);
+    pinPoint = [e.layerX, e.layerY];
 }
 
 /////
@@ -69,7 +77,7 @@ let planets = [
     // }
 ];
 
-//myCanvas.addEventListener("mousedown", createPlanet);
+myCanvas.addEventListener("mousedown", createPlanet);
 
 function createPlanet(e){
     // check for double mousedown
@@ -85,9 +93,9 @@ function createPlanet(e){
         planet.setAttribute("cy", e.offsetY);
         planet.setAttribute("r", "5");
         planet.setAttribute("stroke", "white");
-        ring.setAttribute("cx", centrePoint[0]);
-        ring.setAttribute("cy", centrePoint[1]);
-        ring.setAttribute("r", distance2dPoints([e.offsetX, e.offsetY], centrePoint));
+        ring.setAttribute("cx", pinPoint[0]);
+        ring.setAttribute("cy", pinPoint[1]);
+        ring.setAttribute("r", distance2dPoints([e.offsetX, e.offsetY], pinPoint));
         ring.setAttribute("stroke", "white");
         ring.setAttribute("fill", "none");
         myCanvas.appendChild(ring);
