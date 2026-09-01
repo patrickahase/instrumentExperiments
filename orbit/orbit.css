@@ -29,5 +29,6 @@ svg {
     stroke: cornflowerblue;
 }
 .system-plate {
-    fill: blue;
+    /*fill: blue;*/
+    opacity: 0.5;
 }

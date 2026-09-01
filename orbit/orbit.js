@@ -5,6 +5,7 @@ const ns = "http://www.w3.org/2000/svg";
 const myCanvas = document.getElementById("svgCanvas");
 let canvasWidth = Math.ceil(window.innerWidth);
 let canvasHeight = Math.ceil(window.innerHeight);
+const defs = document.getElementById("defs");
 let pinPoint = [canvasWidth / 2, canvasHeight / 2];
 const centrePin = document.getElementById("centrePin");
 let pinSize = Math.min(canvasWidth, canvasHeight) / 54;
@@ -79,17 +80,34 @@ function createSystem(){
     let systemID = systems.length;
     newSystem.id = "system" + systemID;
     newSystem.dataset.r = 0;
-    let newSystemPlate = document.createElementNS(ns, "circle");
-    newSystemPlate.id = "system" + systemID + "plate";
-    newSystemPlate.classList.add("system-plate");
-    newSystemPlate.setAttribute("cx", pinPoint[0]);
-    newSystemPlate.setAttribute("cy", pinPoint[1]);
-    newSystemPlate.setAttribute("r", 0);
+    let newSystemPlate = createPlate(pinPoint, systemID);
+    let newGradient = createPlateGradient(systemID);
+    newSystemPlate.setAttribute("fill", `url(#gradient${systemID})`);
+    defs.appendChild(newGradient);
     newSystem.appendChild(newSystemPlate);
-    myCanvas.insertBefore(newSystem, myCanvas.firstElementChild);
+    myCanvas.insertBefore(newSystem, defs.nextElementSibling);
     return newSystem;
 }
 
+function createPlate(pos, id){
+    let newPlate = document.createElementNS(ns, "circle");
+    newPlate.id = "system" + id + "plate";
+    newPlate.classList.add("system-plate");
+    newPlate.setAttribute("cx", pos[0]);
+    newPlate.setAttribute("cy", pos[1]);
+    newPlate.setAttribute("r", 0);
+    return newPlate;
+}
+
+function createPlateGradient(id){
+    let newGradient = document.createElementNS(ns, "radialGradient");
+    newGradient.id = "gradient" + id;
+    let newStop = document.createElementNS(ns, "stop");
+    newStop.setAttribute("offset", "0%");
+    newStop.setAttribute("stop-color", "red");
+    newGradient.appendChild(newStop);
+    return newGradient;
+}
 
 let planets = [
     // template would be
