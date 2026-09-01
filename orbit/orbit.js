@@ -104,9 +104,32 @@ function createPlateGradient(id){
     newGradient.id = "gradient" + id;
     let newStop = document.createElementNS(ns, "stop");
     newStop.setAttribute("offset", "0%");
-    newStop.setAttribute("stop-color", "red");
+    newStop.setAttribute("stop-color", "hsl(0 100% 60%)");
     newGradient.appendChild(newStop);
     return newGradient;
+}
+
+function updateGradient(id){
+    let gradientDef = document.getElementById("gradient" + id);
+    // find children elements
+    let system = document.getElementById("system" + id)
+    let planets = Array.from(system.children);
+    // remove first child as its the plate
+    planets.shift();
+    let systemWidth = system.dataset.r;
+    // reset to default
+    gradientDef.innerHTML = null;
+    let firstStop = document.createElementNS(ns, "stop");
+    firstStop.setAttribute("offset", "0%");
+    firstStop.setAttribute("stop-color", "hsl(0 100% 60%)");
+    gradientDef.appendChild(firstStop);
+    planets.forEach((planet) => {
+        let planetRadius = planet.dataset.r;
+        let nextStop = document.createElementNS(ns, "stop");
+        nextStop.setAttribute("offset", `${(planetRadius / systemWidth) * 100}%`);
+        nextStop.setAttribute("stop-color", `hsl(${planetRadius} 100% 60%)`);
+        gradientDef.appendChild(nextStop);
+    });
 }
 
 let planets = [
@@ -152,14 +175,16 @@ function createPlanet(e){
         // use pin distance to order elements
         // need to minus off 1 to account for plate
         for(let i = 0; i < currentSystem.childElementCount; i ++){
-
             if (pinDistance < currentSystem.children[i].dataset.r){
                 currentSystem.insertBefore(planetRingGroup, currentSystem.children[i]);
+                // just find the number
+                updateGradient(currentSystem.id.replace("system", ""));
                 return;
             } else if (pinDistance > currentSystem.dataset.r){
                 currentSystem.firstElementChild.setAttribute("r", pinDistance);
                 currentSystem.dataset.r = pinDistance;
                 currentSystem.appendChild(planetRingGroup);
+                updateGradient(currentSystem.id.replace("system", ""));
                 return;
             }
         }
