@@ -26,7 +26,7 @@ function updateCanvasArea(){
     centrePin.style.transform = `translate(-${pinSize/2}px, -${pinSize/2}px)`;
     centrePin.setAttribute("width", pinSize);
     centrePin.setAttribute("height", pinSize);
-    pinPoint = [centrePin.getAttribute("x") - (pinSize/2), centrePin.getAttribute("y")  - (pinSize/2)];
+    pinPoint = [centrePin.getAttribute("x"), centrePin.getAttribute("y")];
     //centrePin.setAttribute("x", pinPoint[0]);
     //centrePin.setAttribute("y", pinPoint[1]);
 }
@@ -47,23 +47,26 @@ centrePin.addEventListener("mousedown", (e) => {
 function selectPin(){
     xCross.style.display = "revert";
     yCross.style.display = "revert";
-    myCanvas.addEventListener("mousemove", movePin);
-    myCanvas.addEventListener("mouseup", function removeListeners() {
+    window.addEventListener("mousemove", movePin);
+    window.addEventListener("mouseup", function removeListeners() {
         xCross.style.display = "none";
         yCross.style.display = "none";
-        myCanvas.removeEventListener("mousemove", movePin);
-        myCanvas.removeEventListener("mouseup", removeListeners);
+        window.removeEventListener("mousemove", movePin);
+        window.removeEventListener("mouseup", removeListeners);
     });
 }
 
+// client is not ideal compared to layer, but this seems to be running on the pin?
+
 function movePin(e){
-    centrePin.setAttribute("x", e.layerX);
-    centrePin.setAttribute("y", e.layerY);
-    xCross.setAttribute("y1", e.layerY);
-    xCross.setAttribute("y2", e.layerY);
-    yCross.setAttribute("x1", e.layerX);
-    yCross.setAttribute("x2", e.layerX);
-    pinPoint = [e.layerX, e.layerY];
+    centrePin.setAttribute("x", e.clientX);
+    centrePin.setAttribute("y", e.clientY);
+    xCross.setAttribute("y1", e.clientY);
+    xCross.setAttribute("y2", e.clientY);
+    yCross.setAttribute("x1", e.clientX);
+    yCross.setAttribute("x2", e.clientX);
+    pinPoint = [e.clientX, e.clientY];
+    currentSystem = null;
 }
 
 /////
