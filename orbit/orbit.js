@@ -1,12 +1,95 @@
+/////
+// CANVAS SETUP
+/////
 const ns = "http://www.w3.org/2000/svg";
 const myCanvas = document.getElementById("svgCanvas");
-const canvasWidth = myCanvas.getAttribute("width");
-const canvasHeight = myCanvas.getAttribute("height");
-const centrePoint = [canvasWidth / 2, canvasHeight / 2];
-const myGradient = document.getElementById("radial-gradient");
+let canvasWidth = Math.ceil(window.innerWidth);
+let canvasHeight = Math.ceil(window.innerHeight);
+let pinPoint = [canvasWidth / 2, canvasHeight / 2];
+const centrePin = document.getElementById("centrePin");
+let pinSize = Math.min(canvasWidth, canvasHeight) / 54;
+centrePin.style.transform = `translate(-${pinSize/2}px, -${pinSize/2}px)`;
+centrePin.setAttribute("x", pinPoint[0]);
+centrePin.setAttribute("y", pinPoint[1]);
+const xCross = document.getElementById("xCross");
+const yCross = document.getElementById("yCross");
+updateCanvasArea();
 
-// set up gradient
-myGradient.setAttribute("r", parseInt(distance2dPoints([0, 0], centrePoint)) / canvasWidth);
+function updateCanvasArea(){
+    canvasWidth = Math.ceil(window.innerWidth);
+    myCanvas.setAttribute("width", canvasWidth);
+    canvasHeight = Math.ceil(window.innerHeight);
+    myCanvas.setAttribute("height", canvasHeight);
+    myCanvas.setAttribute("viewBox", `0 0 ${canvasWidth} ${canvasHeight}`);
+    pinSize = Math.min(canvasWidth, canvasHeight) / 54;
+    centrePin.style.transform = `translate(-${pinSize/2}px, -${pinSize/2}px)`;
+    centrePin.setAttribute("width", pinSize);
+    centrePin.setAttribute("height", pinSize);
+    pinPoint = [centrePin.getAttribute("x") - (pinSize/2), centrePin.getAttribute("y")  - (pinSize/2)];
+    //centrePin.setAttribute("x", pinPoint[0]);
+    //centrePin.setAttribute("y", pinPoint[1]);
+}
+window.addEventListener("resize", updateCanvasArea);
+
+/////
+// Centre Pin
+/////
+
+centrePin.addEventListener("mousedown", (e) => {
+    e.stopPropagation();
+    // check for double mousedown
+    if(e.detail === 2) {
+        selectPin();
+    }
+});
+
+function selectPin(){
+    xCross.style.display = "revert";
+    yCross.style.display = "revert";
+    myCanvas.addEventListener("mousemove", movePin);
+    myCanvas.addEventListener("mouseup", function removeListeners() {
+        xCross.style.display = "none";
+        yCross.style.display = "none";
+        myCanvas.removeEventListener("mousemove", movePin);
+        myCanvas.removeEventListener("mouseup", removeListeners);
+    });
+}
+
+function movePin(e){
+    centrePin.setAttribute("x", e.layerX);
+    centrePin.setAttribute("y", e.layerY);
+    xCross.setAttribute("y1", e.layerY);
+    xCross.setAttribute("y2", e.layerY);
+    yCross.setAttribute("x1", e.layerX);
+    yCross.setAttribute("x2", e.layerX);
+    pinPoint = [e.layerX, e.layerY];
+}
+
+/////
+// System / Planets
+/////
+
+let systems = [];
+let currentSystem = null;
+
+function createSystem(){
+    let newSystem = document.createElementNS(ns, "g");
+    newSystem.dataset.centreX = pinPoint[0];
+    newSystem.dataset.centreY = pinPoint[1];
+    let systemID = systems.length;
+    newSystem.id = "system" + systemID;
+    newSystem.dataset.r = 0;
+    let newSystemPlate = document.createElementNS(ns, "circle");
+    newSystemPlate.id = "system" + systemID + "plate";
+    newSystemPlate.classList.add("system-plate");
+    newSystemPlate.setAttribute("cx", pinPoint[0]);
+    newSystemPlate.setAttribute("cy", pinPoint[1]);
+    newSystemPlate.setAttribute("r", 0);
+    newSystem.appendChild(newSystemPlate);
+    myCanvas.insertBefore(newSystem, myCanvas.firstElementChild);
+    return newSystem;
+}
+
 
 let planets = [
     // template would be
@@ -18,55 +101,50 @@ let planets = [
     // }
 ];
 
-let colors = [
-    "INDIANRED",
-    "SALMON",
-    "CRIMSON",
-    "CORAL",
-    "BLUE"
-];
-
-// hmm this kind of works but i need to organise the stops based on their offset value
-// also better way to select a colour
-
-// maybe next i want to create a radial gradient with stops based on the planets?
-// also select and move planets, and maybe change colour?
-
 myCanvas.addEventListener("mousedown", createPlanet);
 
 function createPlanet(e){
     // check for double mousedown
     if(e.detail === 2){
+        if(!currentSystem){
+            currentSystem = createSystem();
+            systems.push(currentSystem);
+        }
         // create svg shape
+        const planetRingGroup = document.createElementNS(ns, "g");
         const planet = document.createElementNS(ns, "circle");
         const ring = document.createElementNS(ns, "circle");
-        const stop = document.createElementNS(ns, "stop");
-        const newId = planets.length;
-        planet.id = "p" + newId.toString();
-        ring.id = "r" + newId.toString();
-        let distToCentre = distance2dPoints([e.offsetX, e.offsetY], centrePoint);
+        // this will start from one as the currentSystem already has the plate element added
+        planetRingGroup.id = currentSystem.id + "planetRingGroup" + currentSystem.childElementCount;
+        // find dist from centre and update plate if needed
+        let pinDistance = distance2dPoints([e.offsetX, e.offsetY], pinPoint);
+        planetRingGroup.dataset.r = pinDistance;
         // all four points are at event location
         planet.setAttribute("cx", e.offsetX);
         planet.setAttribute("cy", e.offsetY);
         planet.setAttribute("r", "5");
         planet.setAttribute("stroke", "white");
-        ring.setAttribute("cx", centrePoint[0]);
-        ring.setAttribute("cy", centrePoint[1]);
-        ring.setAttribute("r", distToCentre);
+        ring.setAttribute("cx", pinPoint[0]);
+        ring.setAttribute("cy", pinPoint[1]);
+        ring.setAttribute("r", pinDistance);
         ring.setAttribute("stroke", "white");
         ring.setAttribute("fill", "none");
-        stop.setAttribute("offset", distToCentre / 1000);
-        stop.setAttribute("stop-color", colors[newId]);
-        myCanvas.appendChild(ring);
-        myCanvas.appendChild(planet);
-        myGradient.appendChild(stop);
-        const oscShapeInit = {
-            id: newId,
-            planet: planet,
-            ring: ring,
-            planetPos: [e.offsetX, e.offsetY]
+        planetRingGroup.appendChild(ring);
+        planetRingGroup.appendChild(planet);
+        // use pin distance to order elements
+        // need to minus off 1 to account for plate
+        for(let i = 0; i < currentSystem.childElementCount; i ++){
+
+            if (pinDistance < currentSystem.children[i].dataset.r){
+                currentSystem.insertBefore(planetRingGroup, currentSystem.children[i]);
+                return;
+            } else if (pinDistance > currentSystem.dataset.r){
+                currentSystem.firstElementChild.setAttribute("r", pinDistance);
+                currentSystem.dataset.r = pinDistance;
+                currentSystem.appendChild(planetRingGroup);
+                return;
+            }
         }
-        planets.push(oscShapeInit);
         // add the eventListeners
         //shape.addEventListener("mousedown", mouseDownHandler);
         //const initialScale = (e) => {

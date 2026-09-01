@@ -1,15 +1,28 @@
-// based on https://codepen.io/tsuhre/details/xgmEPe
+/////
+// CANVAS SETUP
+/////
 const ns = "http://www.w3.org/2000/svg";
 const myCanvas = document.getElementById("svgCanvas");
-const canvasWidth = myCanvas.getAttribute("width");
-const canvasHeight = myCanvas.getAttribute("height");
-const canvasArea = canvasWidth * canvasHeight;
+let canvasWidth = Math.ceil(window.innerWidth);
+let canvasHeight = Math.ceil(window.innerHeight);
+let canvasArea = canvasWidth * canvasHeight;
+updateCanvasArea();
 
-// using this for box colour : contains partial opacity
-const colour2 = "#ffffff44";
+function updateCanvasArea(){
+    canvasWidth = Math.ceil(window.innerWidth);
+    myCanvas.setAttribute("width", canvasWidth);
+    canvasHeight = Math.ceil(window.innerHeight);
+    myCanvas.setAttribute("height", canvasHeight);
+    canvasArea = canvasWidth * canvasHeight;
+    myCanvas.setAttribute("viewBox", `0 0 ${canvasWidth} ${canvasHeight}`)
+}
+window.addEventListener("resize", updateCanvasArea);
 
-// currently selected box
-let selectedBox = null;
+/////
+// OSC SHAPES
+/////
+
+let selectedShape = null;
 
 let oscShapes = [
     // template would be
@@ -21,6 +34,7 @@ let oscShapes = [
     // }
 ];
 
+const shapeInitSize = 10;
 const oscOptions = {
     frequency: 440,
     type: "sawtooth"
@@ -28,10 +42,7 @@ const oscOptions = {
 const channelOptions = {
     volume: -32
 };
-
 const detuneMult = 2;
-
-// const synth = new Tone.PolySynth().toDestination();
 
 myCanvas.addEventListener("mousedown", createOscShape);
 
@@ -41,11 +52,15 @@ function createOscShape(e){
         // create svg shape
         const shape = document.createElementNS(ns, "polygon");
         const newId = oscShapes.length;
-        shape.dataset.shapeID = newId.toString();
-        // all four points are at event location
-        const pointsList = new Array(4).fill([e.offsetX, e.offsetY]);
+        shape.id = "shape" + newId;
+        // all four points are at event location offset by init size
+        const pointsList = [
+            [e.offsetX, e.offsetY],
+            [e.offsetX + shapeInitSize, e.offsetY],
+            [e.offsetX + shapeInitSize, e.offsetY + shapeInitSize],
+            [e.offsetX, e.offsetY + shapeInitSize]
+        ];
         shape.setAttribute("points", pointListToPoints(pointsList));
-        shape.setAttribute("fill", colour2);
         myCanvas.appendChild(shape);
         // create oscillator
         const newOsc = new Tone.Oscillator(oscOptions);
@@ -60,6 +75,7 @@ function createOscShape(e){
             pos: [e.offsetX, e.offsetY],
             pointsList: pointsList
         }
+        // maybe run limiter here?
         oscShapes.push(oscShapeInit);
         // now we can init audio settings and start oscillator
         newOsc.chain(newChannel, Tone.Destination);
@@ -78,16 +94,18 @@ function createOscShape(e){
 }
 
 function setOscShapeCentre(oscShape){
+    //console.log(oscShape);
     const centreX = midPoint(oscShape.pointsList[0][0], oscShape.pointsList[2][0]);
     const centreY = midPoint(oscShape.pointsList[0][1], oscShape.pointsList[2][1]);
     oscShape.channel.set({
         //distance from centre x normalised to -1 to 1
-       pan: -1 + ((centreX / canvasHeight) * 2)
+       pan: -1 + ((centreX / canvasWidth) * 2)
     });
     oscShape.osc.set({
         //distance from the centre y
        detune: (centreY - (canvasHeight / 2)) / detuneMult
     });
+
     //update pos tba for normal drag
 }
 
@@ -129,7 +147,7 @@ function unselectBox(box){
 }
 
 function startDrag(e) {
-    const boxID = e.target.dataset.shapeID;
+    const boxID = e.target.id;
     const startPoints = oscShapes[boxID].pointsList;
     const startPos = [e.clientX, e.clientY];
     const moveBox = (e) => {
