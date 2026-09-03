@@ -23,6 +23,7 @@ svg {
     position: relative;
     fill: red;
     z-index: 999;
+
 }
 #xCross, #yCross {
     /*display: none;*/
@@ -31,4 +32,5 @@ svg {
 .system-plate {
     /*fill: blue;*/
     opacity: 0.5;
+    box-shadow: 10px 10px 5px 12px lightblue;
 }

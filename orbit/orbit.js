@@ -160,6 +160,8 @@ function createPlanet(e){
         const ring = document.createElementNS(ns, "circle");
         // this will start from one as the currentSystem already has the plate element added
         planetRingGroup.id = currentSystem.id + "planetRingGroup" + currentSystem.childElementCount;
+        planetRingGroup.classList.add("planet-ring-group");
+        planetRingGroup.appendChild(createRotationAnimation(pinPoint));
         // find dist from centre and update plate if needed
         let pinDistance = distance2dPoints([e.offsetX, e.offsetY], pinPoint);
         planetRingGroup.dataset.r = pinDistance;
@@ -201,4 +203,16 @@ function createPlanet(e){
          //   myCanvas.removeEventListener("mousemove", initialScale);
         //});
     }
+}
+
+function createRotationAnimation(pivot){
+    let newAnim = document.createElementNS(ns, "animateTransform");
+    newAnim.setAttribute("attributeName", "transform");
+    newAnim.setAttribute("attributeType", "XML");
+    newAnim.setAttribute("type", "rotate");
+    newAnim.setAttribute("from", `0 ${pivot[0]} ${pivot[1]}`);
+    newAnim.setAttribute("to", `360 ${pivot[0]} ${pivot[1]}`);
+    newAnim.setAttribute("dur", `${10 + (10 * Math.random())}s`);
+    newAnim.setAttribute("repeatCount", "indefinite");
+    return newAnim;
 }
