@@ -13,6 +13,7 @@ const scale = 5;
 const circleRadius = scale * 0.5;
 const circleYGap = scale * 2.2;
 const circleXGap = scale * 6;
+const strokeWidth = 1;
 
 const curveAmplitude = scale * 2;
 const curvePeriodInCircles = 12;
@@ -29,6 +30,14 @@ const scrollOffsetSpeed = 0.001;
 let strandGroups = [];
 let currentGroup = 0;
 
+// pattern settings
+const patternVars  = 4;
+let patterns = [];
+// {
+//     patternElm,
+//     patternOffset
+// }
+
 updateCanvasArea();
 
 function updateCanvasArea(){
@@ -39,7 +48,7 @@ function updateCanvasArea(){
     myCanvas.setAttribute("viewBox", `0 0 ${canvasWidth} ${canvasHeight}`);
 }
 window.addEventListener("resize", updateCanvasArea);
-generateKelp();
+//generateKelp();
 
 function generateKelp(){
     for(let x = 0; x < canvasWidth; x += circleXGap){
@@ -66,6 +75,40 @@ function generateKelp(){
     }
 }
 
+function generateKelpPattern(){
+    for (let x = 0; x < patternVars; x++){
+        const pattern = document.createElementNS(ns, "pattern");
+        pattern.id = `pattern-${x}`;
+        pattern.setAttribute("width", circleXGap.toString());
+        pattern.setAttribute("height", (circleYGap * curvePeriodInCircles).toString());
+        pattern.setAttribute("patternUnits", "userSpaceOnUse");
+        for(let y = 0; y < curvePeriodInCircles; y++){
+            let circle = createCircle(circleRadius, (circleXGap / 2) + calculateSineCurve(y * circleYGap), (y * circleYGap) + circleRadius + strokeWidth);
+            circle.setAttribute("stroke", "white");
+            circle.setAttribute("stroke-width", strokeWidth.toString());
+            pattern.appendChild(circle);
+        }
+        patterns.push({
+           patternElm: pattern,
+           patternOffset: 0
+        });
+        // const backgroundRect = document.createElementNS(ns, "rect");
+        // backgroundRect.setAttribute("fill", "red");
+        // backgroundRect.setAttribute("width", "100");
+        // backgroundRect.setAttribute("height", "100");
+        // pattern.appendChild(backgroundRect);
+        defs.appendChild(pattern);
+    }
+    const backgroundRect = document.createElementNS(ns, "rect");
+    backgroundRect.setAttribute("fill", "url(#pattern-0)");
+    // backgroundRect.setAttribute("fill", "red");
+    backgroundRect.setAttribute("width", "100%");
+    backgroundRect.setAttribute("height", "100%");
+    myCanvas.appendChild(backgroundRect)
+}
+
+generateKelpPattern();
+
 // https://www.mathsisfun.com/algebra/amplitude-period-frequency-phase-shift.html
 // x = A sin(B(y + C)) + D
 // amplitude is A
@@ -74,7 +117,7 @@ function generateKelp(){
 // vertical shift is D
 
 // returns a value used for x pos as its a vertical sine
-function calculateSineCurve(y, phaseShift){
+function calculateSineCurve(y, phaseShift = 0){
     return curveAmplitude * Math.sin(curvePeriod * (y + phaseShift));
 }
 
