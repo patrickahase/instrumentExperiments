@@ -1,0 +1,40 @@
+main{
+    display: grid;
+    height: 100vh;
+    overflow: hidden;
+}
+
+aside {
+    grid-column: 1/2;
+    grid-row: 1/2;
+    pointer-events: none;
+}
+svg {
+    grid-column: 1/2;
+    grid-row: 1/2;
+    background-color: black;
+}
+#infoOpen{
+    position: relative;
+    z-index: 2;
+    pointer-events: all;
+}
+#centrePin{
+    position: relative;
+    fill: red;
+    z-index: 999;
+
+}
+#xCross, #yCross {
+    /*display: none;*/
+    stroke: cornflowerblue;
+}
+.system-plate {
+    /*fill: blue;*/
+    opacity: 0.5;
+    box-shadow: 10px 10px 5px 12px lightblue;
+}
+
+.strandGroup:hover {
+    fill: red;
+}
