@@ -92,21 +92,14 @@ function generateKelpPattern(){
            patternElm: pattern,
            patternOffset: 0
         });
-        // const backgroundRect = document.createElementNS(ns, "rect");
-        // backgroundRect.setAttribute("fill", "red");
-        // backgroundRect.setAttribute("width", "100");
-        // backgroundRect.setAttribute("height", "100");
-        // pattern.appendChild(backgroundRect);
         defs.appendChild(pattern);
     }
     const backgroundRect = document.createElementNS(ns, "rect");
     backgroundRect.setAttribute("fill", "url(#pattern-0)");
-    // backgroundRect.setAttribute("fill", "red");
     backgroundRect.setAttribute("width", "100%");
     backgroundRect.setAttribute("height", "100%");
     myCanvas.appendChild(backgroundRect)
 }
-
 generateKelpPattern();
 
 // https://www.mathsisfun.com/algebra/amplitude-period-frequency-phase-shift.html
@@ -133,7 +126,7 @@ function createCircle(radius, xPos, yPos){
 
 function handleScroll(e){
     scrollOffset = e.deltaY * scrollOffsetSpeed;
-    requestAnimationFrame(undulate);
+    requestAnimationFrame(undulatePattern);
 }
 
 function undulate(){
@@ -149,6 +142,18 @@ function undulate(){
                 circle.setAttribute("cx", newXPos.toString());
             });
     })
+}
+
+function undulatePattern(){
+    patterns.forEach((patternObject, patternIndex) => {
+        const newPatternOffset = patternObject.patternOffset + scrollOffset;
+        patterns[patternIndex] = {...patternObject, patternOffset: newPatternOffset};
+        const circlesInGroup = Array.from(patternObject.patternElm.childNodes);
+        circlesInGroup.forEach((circle, circleIndex) => {
+            const newXPos = (circleXGap / 2) + calculateSineCurve(circleIndex * circleYGap, newPatternOffset);
+            circle.setAttribute("cx", newXPos.toString());
+        });
+    });
 }
 
 function focusGroup(e){
